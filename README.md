@@ -51,9 +51,9 @@ brew install mise
 
 ```toml
 [tools]
-rust = "1.91.1"           # レジストリにあるツール
-terraform = "1.14.7"      # レジストリにあるツール
-"cargo:cargo-audit" = "0.22.1"  # レジストリにないツール（バックエンド指定）
+rust = { version = "1.91.1", profile = "default" }  # rustfmt, clippy を含む
+terraform = "1.14.7"
+"cargo:cargo-audit" = "0.22.1"  # cargoバックエンド経由
 ```
 
 ### レジストリにあるツール vs ないツール
@@ -69,7 +69,10 @@ mise registry | grep terraform
 
 # cargo バックエンドでインストールされたツールも確認できる
 mise ls
-cargo audit --version
+
+# コマンドを明示的に mise 管理下で実行
+# (shell activate 済みなら `mise x --` は不要)
+mise x -- cargo audit --version
 ```
 
 ### 実演
@@ -81,13 +84,13 @@ mise install
 # インストール済みツール一覧
 mise ls
 
-# バージョン確認
-rustc --version
-terraform --version
+# バージョン確認（shell activate していなくても動く）
+mise x -- rustc --version
+mise x -- terraform --version
 
 # 別バージョンに切り替える（ライブデモ）
 mise use rust@1.85
-rustc --version      # -> 1.85.x
+mise x -- rustc --version  # -> 1.85.x
 mise use rust@1.91.1  # 戻す
 ```
 
@@ -100,8 +103,8 @@ PROJECT_ENV = "demo"
 ```
 
 ```bash
-echo $PROJECT_ENV    # -> "demo"
-echo $RUST_BACKTRACE # -> "1"
+mise x -- sh -c 'echo $PROJECT_ENV'    # -> "demo"
+mise x -- sh -c 'echo $RUST_BACKTRACE' # -> "1"
 ```
 
 ---
@@ -123,8 +126,10 @@ mise run build
 # テスト
 mise run test
 
-# 実行してみる
-./target/debug/mise-demo
+# ビルド + 実行を一発で（mise-tasks/dev）
+mise run dev
+# -> 🔨 Building...
+# -> 🚀 Running...
 # -> Hello, mise! Managed by mise.
 # -> Environment: demo           <- [env] で定義した値が使われている
 ```
@@ -138,7 +143,7 @@ depends = ["fmt", "lint", "test"]
 ```
 
 ```bash
-# fmt -> lint -> test を一括実行
+# fmt / lint / test をまとめて実行
 mise run check
 ```
 
@@ -151,10 +156,34 @@ run = "cargo build"
 sources = ["src/**/*.rs", "Cargo.toml"]
 outputs = ["target/debug/mise-demo"]
 
-# depends で依存関係
+# depends で関連タスクをまとめて実行
 [tasks.check]
 depends = ["fmt", "lint", "test"]
 ```
+
+### ファイルベースタスク（mise-tasks/）
+
+複数行のスクリプトは `mise-tasks/` ディレクトリに実行可能ファイルとして配置できる。
+
+```bash
+#!/usr/bin/env bash
+#MISE description="CI で実行する全チェック"
+
+set -euo pipefail
+echo "🎨 Formatting..."
+cargo fmt --check
+echo "📎 Linting..."
+cargo clippy -- -D warnings
+# ... 以下略
+```
+
+```bash
+# ファイル名がタスク名になる
+mise run dev  # mise-tasks/dev (ビルド + 実行)
+mise run ci   # mise-tasks/ci (CI用の全チェック)
+```
+
+**メリット**: 構文ハイライト、リント、エディタサポート、複雑なロジックも書きやすい
 
 ---
 
@@ -177,8 +206,8 @@ steps:
       install: true
       cache: true
 
-  - run: mise ls         # ローカルと同じバージョン
-  - run: mise run check  # ローカルと同じコマンド
+  - run: mise ls        # ローカルと同じバージョン
+  - run: mise run ci    # ローカルと同じコマンド（mise-tasks/ci）
 ```
 
 ### ポイント

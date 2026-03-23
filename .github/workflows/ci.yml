@@ -20,4 +20,4 @@ jobs:
         run: mise ls
 
       - name: Run checks
-        run: mise run check
+        run: mise run ci
