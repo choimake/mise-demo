@@ -3,7 +3,7 @@ RUST_BACKTRACE = "1"
 PROJECT_ENV = "demo"
 
 [tools]
-rust = "1.91.1"
+rust = { version = "1.91.1", profile = "default" }
 terraform = "1.14.7"
 "cargo:cargo-audit" = "0.22.1"
 

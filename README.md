@@ -51,9 +51,9 @@ brew install mise
 
 ```toml
 [tools]
-rust = "1.91.1"           # レジストリにあるツール
-terraform = "1.14.7"      # レジストリにあるツール
-"cargo:cargo-audit" = "0.22.1"  # レジストリにないツール（バックエンド指定）
+rust = { version = "1.91.1", profile = "default" }  # rustfmt, clippy を含む
+terraform = "1.14.7"
+"cargo:cargo-audit" = "0.22.1"  # cargoバックエンド経由
 ```
 
 ### レジストリにあるツール vs ないツール
