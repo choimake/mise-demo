@@ -17,9 +17,13 @@ outputs = ["target/debug/mise-demo"]
 description = "Rust テストを実行"
 run = "cargo test"
 
-[tasks.fmt]
+[tasks.format]
 description = "Rust コードをフォーマット"
 run = "cargo fmt"
+
+[tasks.fmt]
+description = "Rust コードがフォーマット済みか確認"
+run = "cargo fmt --check"
 
 [tasks.lint]
 description = "Rust コードを lint (clippy)"

@@ -69,7 +69,10 @@ mise registry | grep terraform
 
 # cargo バックエンドでインストールされたツールも確認できる
 mise ls
-cargo audit --version
+
+# コマンドを明示的に mise 管理下で実行
+# (shell activate 済みなら `mise x --` は不要)
+mise x -- cargo audit --version
 ```
 
 ### 実演
@@ -81,13 +84,13 @@ mise install
 # インストール済みツール一覧
 mise ls
 
-# バージョン確認
-rustc --version
-terraform --version
+# バージョン確認（shell activate していなくても動く）
+mise x -- rustc --version
+mise x -- terraform --version
 
 # 別バージョンに切り替える（ライブデモ）
 mise use rust@1.85
-rustc --version      # -> 1.85.x
+mise x -- rustc --version  # -> 1.85.x
 mise use rust@1.91.1  # 戻す
 ```
 
@@ -100,8 +103,8 @@ PROJECT_ENV = "demo"
 ```
 
 ```bash
-echo $PROJECT_ENV    # -> "demo"
-echo $RUST_BACKTRACE # -> "1"
+mise x -- sh -c 'echo $PROJECT_ENV'    # -> "demo"
+mise x -- sh -c 'echo $RUST_BACKTRACE' # -> "1"
 ```
 
 ---
@@ -140,7 +143,7 @@ depends = ["fmt", "lint", "test"]
 ```
 
 ```bash
-# fmt -> lint -> test を一括実行
+# fmt / lint / test をまとめて実行
 mise run check
 ```
 
@@ -153,7 +156,7 @@ run = "cargo build"
 sources = ["src/**/*.rs", "Cargo.toml"]
 outputs = ["target/debug/mise-demo"]
 
-# depends で依存関係
+# depends で関連タスクをまとめて実行
 [tasks.check]
 depends = ["fmt", "lint", "test"]
 ```
