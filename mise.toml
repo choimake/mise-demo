@@ -1,0 +1,34 @@
+[env]
+RUST_BACKTRACE = "1"
+PROJECT_ENV = "demo"
+
+[tools]
+rust = "1.91.1"
+terraform = "1.14.7"
+"cargo:cargo-audit" = "0.22.1"
+
+[tasks.build]
+description = "Rust プロジェクトをビルド"
+run = "cargo build"
+sources = ["src/**/*.rs", "Cargo.toml"]
+outputs = ["target/debug/mise-demo"]
+
+[tasks.test]
+description = "Rust テストを実行"
+run = "cargo test"
+
+[tasks.fmt]
+description = "Rust コードをフォーマット"
+run = "cargo fmt"
+
+[tasks.lint]
+description = "Rust コードを lint (clippy)"
+run = "cargo clippy -- -D warnings"
+
+[tasks.audit]
+description = "依存クレートの脆弱性チェック"
+run = "cargo audit"
+
+[tasks.check]
+description = "fmt + lint + test を一括実行"
+depends = ["fmt", "lint", "test"]
