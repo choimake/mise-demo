@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#MISE description="CI で実行する全チェック（fmt + lint + test + audit）"
+
+set -euo pipefail
+
+echo "Running CI checks..."
+echo ""
+
+echo "🎨 Formatting..."
+cargo fmt --check
+
+echo "📎 Linting..."
+cargo clippy -- -D warnings
+
+echo "🧪 Testing..."
+cargo test
+
+echo "🔒 Security audit..."
+cargo audit
+
+echo ""
+echo "✅ All CI checks passed!"

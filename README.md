@@ -123,8 +123,10 @@ mise run build
 # テスト
 mise run test
 
-# 実行してみる
-./target/debug/mise-demo
+# ビルド + 実行を一発で（mise-tasks/dev）
+mise run dev
+# -> 🔨 Building...
+# -> 🚀 Running...
 # -> Hello, mise! Managed by mise.
 # -> Environment: demo           <- [env] で定義した値が使われている
 ```
@@ -156,6 +158,30 @@ outputs = ["target/debug/mise-demo"]
 depends = ["fmt", "lint", "test"]
 ```
 
+### ファイルベースタスク（mise-tasks/）
+
+複数行のスクリプトは `mise-tasks/` ディレクトリに実行可能ファイルとして配置できる。
+
+```bash
+#!/usr/bin/env bash
+#MISE description="CI で実行する全チェック"
+
+set -euo pipefail
+echo "🎨 Formatting..."
+cargo fmt --check
+echo "📎 Linting..."
+cargo clippy -- -D warnings
+# ... 以下略
+```
+
+```bash
+# ファイル名がタスク名になる
+mise run dev  # mise-tasks/dev (ビルド + 実行)
+mise run ci   # mise-tasks/ci (CI用の全チェック)
+```
+
+**メリット**: 構文ハイライト、リント、エディタサポート、複雑なロジックも書きやすい
+
 ---
 
 ## 4. デモ3: CI連携（20-27分）
@@ -177,8 +203,8 @@ steps:
       install: true
       cache: true
 
-  - run: mise ls         # ローカルと同じバージョン
-  - run: mise run check  # ローカルと同じコマンド
+  - run: mise ls        # ローカルと同じバージョン
+  - run: mise run ci    # ローカルと同じコマンド（mise-tasks/ci）
 ```
 
 ### ポイント
